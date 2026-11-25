@@ -2,7 +2,7 @@
     "require": {
         "php": ">=8.1",
         "gopay/payments-sdk-php": "^1.11.1",
-        "guzzlehttp/guzzle": "^7.15.3"
+        "guzzlehttp/guzzle": "^7.17.0"
     },
     "require-dev": {
         "wp-coding-standards/wpcs": "^3.4.1",
@@ -12,6 +12,9 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         },
-        "platform-check": true
+        "platform-check": true,
+        "platform": {
+            "php": "8.1.0"
+        }
     }
 }
