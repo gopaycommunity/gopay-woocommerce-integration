@@ -4,7 +4,7 @@ Tags: WooCommerce, GoPay
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.38
+Stable tag: 1.0.39
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,9 @@ Add the code where plugin updates do not overwrite it, e.g. to a must-use plugin
 1 - WooCommerce Subscriptions must be installed if you need to deal with recurring payments.
 
 == Changelog ==
+
+= 1.0.39 =
+* Added the gopay_gateway_payment_callback and gopay_gateway_payment_data filters to allow changing the payment callback URLs and payment data, e.g. to return customers to the correct language version of a multilingual shop (see FAQ)
 
 = 1.0.38 =
 * Declared compatibility with WooCommerce version 11.3.0
