@@ -82,6 +82,33 @@ Yes, it is necessary to register a bank account to receive a clearing.
 = How do I know that the customer has successfully paid? =
 After a successful payment, we send a notification about the change of the payment status. You can also check the payment status in your GoPay merchant account.
 
+= How can I return customers to the right language version of a multilingual shop? =
+By default, customers return from the GoPay payment gateway to the main language version of the shop. Since version 1.0.39, the plugin provides two filters for developers:
+
+* `gopay_gateway_payment_callback` - filters the callback URLs (`return_url` and `notification_url`) of a new payment. Parameters: the callback array and the `WC_Order` object.
+* `gopay_gateway_payment_data` - filters all payment data sent to the GoPay API right before the payment is created. Parameters: the payment data array and the `WC_Order` object.
+
+Example for TranslatePress, which returns customers to the language version the order was placed in:
+
+    add_filter(
+        'gopay_gateway_payment_callback',
+        function ( $callback, $order ) {
+            $language = $order->get_meta( 'trp_language' );
+            if ( empty( $language ) || ! class_exists( 'TRP_Translate_Press' ) ) {
+                return $callback;
+            }
+
+            $url_converter          = TRP_Translate_Press::get_trp_instance()->get_component( 'url_converter' );
+            $callback['return_url'] = $url_converter->get_url_for_language( $language, $callback['return_url'], '' );
+
+            return $callback;
+        },
+        10,
+        2
+    );
+
+Add the code where plugin updates do not overwrite it, e.g. to a must-use plugin (`wp-content/mu-plugins/`), to the `functions.php` file of your child theme or to a code snippets plugin. Do not add it to the files of the GoPay or TranslatePress plugin. Do not change `notification_url`, GoPay sends the payment status notifications to it.
+
 == Screenshots ==
 
 1. Card payment - desktop version
