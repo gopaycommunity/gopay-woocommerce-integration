@@ -145,6 +145,12 @@ class Gopay_Gateway_API {
 			'notification_url' => $notification_url,
 		);
 
+		/**
+		 * Allows to change the return URL, e.g. to return the customer to the
+		 * language version of the shop the order was placed in.
+		 */
+		$callback = apply_filters( 'gopay_gateway_payment_callback', $callback, $order );
+
 		$contact = array(
 			'first_name'   => $order->get_billing_first_name(),
 			'last_name'    => $order->get_billing_last_name(),
@@ -230,6 +236,8 @@ class Gopay_Gateway_API {
 				'recurrence_date_to' => $end_date,
 			);
 		}
+
+		$data = apply_filters( 'gopay_gateway_payment_data', $data, $order );
 
 		$response = $gopay->createPayment( $data );
 
