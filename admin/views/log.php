@@ -37,11 +37,12 @@ if ( $pagenum < 1 ) {
 }
 
 $page_pagination = ( $pagenum - 1 ) * $results_per_page;
-$log_data        = $page_pagination >= 0 ? $wpdb->get_results(
+// Newest first by ID: no sorting of the rows with the JSON log ("Out of sort memory").
+$log_data = $page_pagination >= 0 ? $wpdb->get_results(
 	$wpdb->prepare(
 		"SELECT * FROM {$log_table}
                 WHERE UPPER(CONCAT(order_id, transaction_id, message, created_at, log_level, log)) LIKE %s
-                ORDER BY created_at DESC LIMIT %d,%d",
+                ORDER BY id DESC LIMIT %d,%d",
 		$like,
 		$page_pagination,
 		$results_per_page

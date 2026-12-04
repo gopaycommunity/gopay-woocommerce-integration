@@ -44,16 +44,10 @@ class Gopay_Gateway_Log {
 			'log_level'      => $log['log_level'],
 			'log'            => wp_json_encode( $log['log'] ),
 		);
-		$where      = array(
-			'order_id'       => $log['order_id'],
-			'transaction_id' => $log['transaction_id'],
-			'message'        => $log['message'],
-		);
 
-		$response = $wpdb->update( $table_name, $data, $where );
-		if ( false === $response || $response < 1 ) {
-			$wpdb->insert( $table_name, $data );
-		}
+		// A repeated log (same order, transaction and message) replaces the old row with a new one,
+		// so it gets a new ID and the log page (ordered by ID) shows it among the newest.
+		$wpdb->replace( $table_name, $data );
 	}
 
 	public static function update_database() {
