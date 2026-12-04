@@ -1407,7 +1407,9 @@ function init_gopay_gateway_gateway() {
 				}
 			}
 
-			$refund->set_amount( $amount );
+			if ( $amount > 0 ) {
+				$refund->set_amount( $amount );
+			}
 			$refund->save();
 		}
 
