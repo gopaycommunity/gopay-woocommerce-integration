@@ -4,7 +4,7 @@ Tags: WooCommerce, GoPay
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.39
+Stable tag: 1.0.40
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,13 @@ Add the code where plugin updates do not overwrite it, e.g. to a must-use plugin
 1 - WooCommerce Subscriptions must be installed if you need to deal with recurring payments.
 
 == Changelog ==
+
+= 1.0.40 =
+* Resolved issue with shipping methods of other plugins (e.g. Packeta) missing in the "Enable Shipping Methods" setting and being removed from it when the settings were saved
+* Added the shipping methods of the zone "Locations not covered by your other zones" to the "Enable Shipping Methods" setting
+* Resolved issue with the GoPay log page being empty when the log contains a large entry, the newest entries are listed first
+* Resolved issue with log details not opening on WordPress 7.2, log data is no longer rendered as HTML
+* Resolved issue with refunds entered only as an amount (without line items) being processed with zero amount
 
 = 1.0.39 =
 * Added the gopay_gateway_payment_callback and gopay_gateway_payment_data filters to allow changing the payment callback URLs and payment data, e.g. to return customers to the correct language version of a multilingual shop (see FAQ)
