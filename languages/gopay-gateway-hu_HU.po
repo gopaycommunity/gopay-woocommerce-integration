@@ -643,3 +643,8 @@ msgstr "Felfüggesztve"
 
 msgid "This card has been suspended by your bank. You cannot pay with it, but you can delete it."
 msgstr "Ezt a kártyát a bankja felfüggesztette. Nem használható fizetéshez, de törölheti."
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (nem található az engedélyezett szállítási módok között)"

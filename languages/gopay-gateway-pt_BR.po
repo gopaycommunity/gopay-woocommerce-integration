@@ -645,3 +645,8 @@ msgstr "Suspensa"
 
 msgid "This card has been suspended by your bank. You cannot pay with it, but you can delete it."
 msgstr "Este cartão foi suspenso pelo seu banco. Você não pode pagar com ele, mas pode excluí-lo."
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (não encontrado entre os métodos de envio habilitados)"

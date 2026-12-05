@@ -643,3 +643,8 @@ msgstr "Suspendată"
 
 msgid "This card has been suspended by your bank. You cannot pay with it, but you can delete it."
 msgstr "Acest card a fost suspendat de banca dvs. Nu puteți plăti cu el, dar îl puteți șterge."
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (nu se află printre metodele de expediere activate)"

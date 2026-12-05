@@ -645,3 +645,8 @@ msgstr "Objednávka byla zaplacena vícekrát: GoPay platba %1$s byla zaplacena,
 #, php-format
 msgid "Order was paid more times: GoPay payment %s was paid, although the order was already paid. Please check the payments and refund the duplicate one in the GoPay account."
 msgstr "Objednávka byla zaplacena vícekrát: GoPay platba %s byla zaplacena, přestože objednávka již byla zaplacena. Zkontrolujte prosím platby a duplicitní platbu vraťte v účtu GoPay."
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (nenalezeno mezi povolenými způsoby přepravy)"

@@ -31,3 +31,8 @@ msgstr "Bank account"
 
 msgid "Jiná banka"
 msgstr "Another bank"
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (not found among enabled shipping methods)"

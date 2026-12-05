@@ -641,3 +641,8 @@ msgstr "Začasno ustavljena"
 
 msgid "This card has been suspended by your bank. You cannot pay with it, but you can delete it."
 msgstr "To kartico je začasno ustavila vaša banka. Z njo ne morete plačevati, lahko pa jo izbrišete."
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (ni med omogočenimi načini dostave)"

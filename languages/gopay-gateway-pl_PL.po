@@ -643,3 +643,8 @@ msgstr "Zawieszona"
 
 msgid "This card has been suspended by your bank. You cannot pay with it, but you can delete it."
 msgstr "Ta karta została zawieszona przez Twój bank. Nie możesz nią płacić, ale możesz ją usunąć."
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (nie znaleziono wśród włączonych metod wysyłki)"

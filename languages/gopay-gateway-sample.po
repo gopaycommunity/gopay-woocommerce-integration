@@ -533,3 +533,8 @@ msgid ""
 "are grouped into one “Bank account” option, but they have to select the bank "
 "once the GoPay payment gateway is invoked."
 msgstr ""
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr ""

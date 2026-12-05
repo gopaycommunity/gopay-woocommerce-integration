@@ -642,3 +642,8 @@ msgstr "Спряна"
 
 msgid "This card has been suspended by your bank. You cannot pay with it, but you can delete it."
 msgstr "Тази карта е спряна от вашата банка. Не можете да плащате с нея, но можете да я изтриете."
+
+
+#, php-format
+msgid "%s (not found among enabled shipping methods)"
+msgstr "%s (липсва сред активираните методи за доставка)"
