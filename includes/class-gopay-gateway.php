@@ -70,10 +70,11 @@ function init_gopay_gateway_gateway() {
 			$this->method_title       = __( 'GoPay payment gateway', 'gopay-gateway' );
 			$this->method_description = __( 'Take payments via GoPay payment gateway.', 'gopay-gateway' );
 
+			// Shipping methods are listed in admin_options(): other plugins may register them later.
 			$this->enable_currencies          = Gopay_Gateway_Options::supported_currencies();
 			$this->supported_languages        = Gopay_Gateway_Options::supported_languages();
 			$this->supported_countries        = Gopay_Gateway_Options::supported_countries();
-			$this->supported_shipping_methods = Gopay_Gateway_Options::supported_shipping_methods();
+			$this->supported_shipping_methods = array();
 			$this->supported_payment_methods  = Gopay_Gateway_Options::supported_payment_methods();
 			$this->supported_banks            = Gopay_Gateway_Options::supported_banks();
 			$this->iso2_to_iso3               = Gopay_Gateway_Options::iso2_to_iso3();
@@ -1491,6 +1492,44 @@ function init_gopay_gateway_gateway() {
 				</script>
 				<?php
 			}
+		}
+
+		/**
+		 * Settings page of the gateway.
+		 *
+		 * The shipping methods are listed when the page is rendered: a plugin may register
+		 * its shipping methods after this instance of the gateway was created.
+		 *
+		 * @since 1.0.40
+		 */
+		public function admin_options() {
+			if ( isset( $this->form_fields['enable_shipping_methods'] ) ) {
+				$this->form_fields['enable_shipping_methods']['options'] = $this->get_shipping_method_options();
+			}
+
+			parent::admin_options();
+		}
+
+		/**
+		 * Shipping methods of the setting "Enable Shipping Methods".
+		 *
+		 * A saved method that is not among the enabled shipping methods stays in the list,
+		 * so saving the settings does not remove it.
+		 *
+		 * @return array<string, string> Method ID => title.
+		 * @since  1.0.40
+		 */
+		private function get_shipping_method_options(): array {
+			$options = Gopay_Gateway_Options::supported_shipping_methods();
+
+			foreach ( array_filter( (array) $this->get_option( 'enable_shipping_methods', array() ) ) as $method_id ) {
+				if ( ! isset( $options[ $method_id ] ) ) {
+					/* translators: %s: shipping method ID, e.g. flat_rate */
+					$options[ $method_id ] = sprintf( __( '%s (not found among enabled shipping methods)', 'gopay-gateway' ), $method_id );
+				}
+			}
+
+			return $options;
 		}
 
 		/**

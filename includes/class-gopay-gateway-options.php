@@ -382,12 +382,12 @@ class Gopay_Gateway_Options {
 			return array();
 		}
 
-		// Get all shipping zones
-		$shipping_zones = WC_Shipping_Zones::get_zones();
+		// All shipping zones and zone 0 ("Locations not covered by your other zones").
+		$zone_ids                     = array_merge( array_column( WC_Shipping_Zones::get_zones(), 'zone_id' ), array( 0 ) );
 		$all_enabled_shipping_methods = array();
-	
-		foreach ($shipping_zones as $zone_data) {
-			$zone = WC_Shipping_Zones::get_zone($zone_data['zone_id']);
+
+		foreach ( $zone_ids as $zone_id ) {
+			$zone = WC_Shipping_Zones::get_zone( $zone_id );
 	
 			// Get enabled shipping methods for zone
 			$enabled_shipping_methods = $zone->get_shipping_methods(true);
