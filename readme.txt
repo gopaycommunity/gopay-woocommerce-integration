@@ -2,9 +2,9 @@
 Contributors: GoPay
 Tags: WooCommerce, GoPay
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.40
+Stable tag: 1.0.41
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,12 @@ Add the code where plugin updates do not overwrite it, e.g. to a must-use plugin
 1 - WooCommerce Subscriptions must be installed if you need to deal with recurring payments.
 
 == Changelog ==
+
+= 1.0.41 =
+* Declared compatibility with WordPress version 7.2
+* Declared compatibility with WooCommerce version 11.3.1
+* Added compatibility with PHP 8.6
+* Updated the GoPay SDK and the Guzzle HTTP library, including security fixes
 
 = 1.0.40 =
 * Resolved issue with shipping methods of other plugins (e.g. Packeta) missing in the "Enable Shipping Methods" setting and being removed from it when the settings were saved
