@@ -1,37 +1,24 @@
 <?php
 
-namespace GoPay;
-
-require_once 'TestUtils.php';
+namespace GoPay\Tests\Integration;
 
 use GoPay\Definition\Language;
 use GoPay\Definition\Payment\Currency;
 use GoPay\Definition\Payment\PaymentInstrument;
-use PHPUnit\Framework\TestCase;
-
-use function PHPUnit\Framework\assertNotEmpty;
-use function PHPUnit\Framework\assertNotNull;
-use function PHPUnit\Framework\assertEquals;
-use function PHPUnit\Framework\assertTrue;
-use function PHPUnit\Framework\assertArrayNotHasKey;
 
 /**
  * Class CardTokenTests
+ *
  * @package GoPay
  *
  * To execute test for certain method properly it is necessary to add prefix 'test' to its name.
  */
-class CardTokenTest extends TestCase
+class CardTokenTest extends IntegrationTestCase
 {
-
-    private $gopay;
-
-    protected function setUp(): void
-    {
-        $this->gopay = TestUtils::setup();
-    }
-
-    public static function createBaseCardTokenPayment()
+    /**
+     * @return array<string, mixed>
+     */
+    public static function createBaseCardTokenPayment(): array
     {
         $basePayment = [
             'payer' => [
@@ -49,124 +36,85 @@ class CardTokenTest extends TestCase
             'order_description' => '9876Description',
             'lang' => Language::CZECH,
             'additional_params' => [
-                array('name' => 'invoicenumber', 'value' => '2015001003')
+                ['name' => 'invoicenumber', 'value' => '2015001003'],
             ],
             'items' => [
                 ['name' => 'item01', 'amount' => 2000, 'count' => 1],
             ],
             'callback' => [
                 'return_url' => 'https://eshop123.cz/return',
-                'notification_url' => 'https://eshop123.cz/notify'
+                'notification_url' => 'https://eshop123.cz/notify',
             ],
         ];
 
         return $basePayment;
     }
 
-    public function testPaymentWithCardTokenRequest()
+    public function testPaymentWithCardTokenRequest(): void
     {
         $basePayment = self::createBaseCardTokenPayment();
         $basePayment['payer']['request_card_token'] = true;
 
         $response = $this->gopay->createPayment($basePayment);
-        $responseBody = $response->json;
 
-        assertNotEmpty($responseBody);
-        assertArrayNotHasKey('errors', $responseBody);
-        assertNotNull($responseBody['id']);
-
-
-        echo print_r($responseBody, true);
-
-        if ($response->hasSucceed()) {
-            print_r("Payment ID: " . $responseBody['id'] . "\n");
-            print_r("Payment gwUrl: " . $responseBody['gw_url'] . "\n");
-            print_r("Payment state: " . $responseBody['state'] . "\n");
-        }
+        $payment = $this->assertPaymentCreated($response, $basePayment);
+        $this->assertIsArray($payment['payer'] ?? null);
+        $this->assertSame(PaymentInstrument::PAYMENT_CARD, $payment['payer']['default_payment_instrument'] ?? null);
     }
 
 
-    /*
-     * Disabled: test fails because the hardcoded card token is no longer valid
-     * (gateway returns errors in response).
-     *
-    public function testPaymentWithCardToken()
+    public function testPaymentWithCardToken(): void
     {
+        $this->markTestSkipped('The hardcoded card token is no longer valid (gateway returns errors in response).');
+
+        // @phpstan-ignore deadCode.unreachable (test is skipped, body kept for re-enabling)
         $basePayment = self::createBaseCardTokenPayment();
         $basePayment['payer']['allowed_card_token'] = 'X5GMEJIPGhRuIBm/Q5G+D6m0WYnjN70YoLFZhN61UeSu9U0TRrrx0T1Xxvqp2dUEwqBjy62stJFLzkMoRxfeoOfetEnJqotVYntw9BFEp3mbYwkTN7XsAU36MbMkYplwsPmXBeQD9XCYUfjXmn16WQ==';
 
         $response = $this->gopay->createPayment($basePayment);
-        $responseBody = $response->json;
 
-        assertNotEmpty($responseBody);
-        assertArrayNotHasKey('errors', $responseBody);
-        assertNotNull($responseBody['id']);
-
-
-        echo print_r($responseBody, true);
-
-        if ($response->hasSucceed()) {
-            print_r("Payment ID: " . $responseBody['id'] . "\n");
-            print_r("Payment gwUrl: " . $responseBody['gw_url'] . "\n");
-            print_r("Payment state: " . $responseBody['state'] . "\n");
-        }
+        $this->assertPaymentCreated($response, $basePayment);
     }
-    */
 
-    /*
-     * Disabled: test fails because the hardcoded card ID (3011475940) returns
-     * status 'ACTIVE' but the test expects 'DELETED' – the card state in the
-     * sandbox has changed since the test was written.
-     *
-    public function testActiveCardDetails()
+    public function testActiveCardDetails(): void
     {
+        $this->markTestSkipped('The card state in the sandbox has changed since the test was written, card 3011475940 is DELETED instead of ACTIVE.');
+
+        // @phpstan-ignore deadCode.unreachable (test is skipped, body kept for re-enabling)
         $cardId = 3011475940;
 
         $response = $this->gopay->getCardDetails($cardId);
-        $responseBody = $response->json;
 
-        assertNotEmpty($responseBody);
-        assertArrayNotHasKey('errors', $responseBody);
+        $card = $this->assertSucceeded($response);
+        $this->assertSame($cardId, $card['card_id'] ?? null);
+        $this->assertSame('ACTIVE', $card['status'] ?? null);
+        $this->assertIsString($card['card_token'] ?? null);
+        $this->assertIsString($card['card_fingerprint'] ?? null);
 
-        assertEquals($responseBody['status'], "ACTIVE");
-
-        echo print_r($responseBody, true);
-
-        if ($response->hasSucceed()) {
-            print_r("Card ID: " . $responseBody['card_id'] . "\n");
-            print_r("Card status: " . $responseBody['status'] . "\n");
-            print_r("Card token: " . $responseBody['card_token'] . "\n");
-            print_r("Card fingerprint: " . $responseBody['card_fingerprint'] . "\n");
-        }
+        TestUtils::debug($card);
     }
-    */
 
-    public function testDeletedCardDetails()
+    public function testDeletedCardDetails(): void
     {
         $cardId = 3011480505;
 
         $response = $this->gopay->getCardDetails($cardId);
-        $responseBody = $response->json;
 
-        assertNotEmpty($responseBody);
-        assertArrayNotHasKey('errors', $responseBody);
+        $card = $this->assertSucceeded($response);
+        $this->assertSame(['card_id' => $cardId, 'status' => 'DELETED'], $card);
 
-        assertEquals($responseBody['status'], "DELETED");
-
-        echo print_r($responseBody, true);
-
-        if ($response->hasSucceed()) {
-            print_r("Card ID: " . $responseBody['card_id'] . "\n");
-            print_r("Card status: " . $responseBody['status'] . "\n");
-        }
+        TestUtils::debug($card);
     }
 
-    public function testDeleteCardToken()
+    public function testDeleteCardToken(): void
     {
         $cardId = 3011480505;
 
         $response = $this->gopay->deleteCard($cardId);
-        assertTrue($response->hasSucceed());
-        assertEquals($response->statusCode, 204);
+
+        // Deleting an already deleted card succeeds, 204 has no body
+        $this->assertTrue($response->hasSucceed(), "Request failed: {$response->rawBody}");
+        $this->assertStatusCode(204, $response);
+        $this->assertSame('', $response->rawBody);
     }
 }

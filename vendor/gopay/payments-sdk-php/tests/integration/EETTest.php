@@ -1,43 +1,41 @@
 <?php
 
-namespace GoPay;
-
-require_once 'TestUtils.php';
+namespace GoPay\Tests\Integration;
 
 use GoPay\Definition\Language;
+use GoPay\Definition\Payment\BankSwiftCode;
 use GoPay\Definition\Payment\Currency;
 use GoPay\Definition\Payment\PaymentInstrument;
-use GoPay\Definition\Payment\BankSwiftCode;
-use GoPay\Definition\Payment\Recurrence;
 use GoPay\Definition\Payment\PaymentItemType;
-use PHPUnit\Framework\TestCase;
-
-use function PHPUnit\Framework\assertNotEmpty;
-use function PHPUnit\Framework\assertNotNull;
+use GoPay\Definition\Payment\Recurrence;
+use GoPay\Definition\Response\PaymentStatus;
+use GoPay\Definition\Response\RecurrenceState;
+use GoPay\Payments;
 
 /**
  * Class EETTests
+ *
  * @package GoPay
  *
  * To execute test for certain method properly it is necessary to add prefix 'test' to its name.
  */
-class EETTest extends TestCase
+class EETTest extends IntegrationTestCase
 {
-
-    private $gopay;
-
-    protected function setUp(): void
+    protected function createPayments(): Payments
     {
-        $this->gopay = TestUtils::setupEET();
+        return TestUtils::setupEET();
     }
 
-    private function createBaseEETPayment()
+    /**
+     * @return array<string, mixed>
+     */
+    private function createBaseEETPayment(): array
     {
         $baseEETPayment = [
             'payer' => [
                 'allowed_payment_instruments' => [
                     PaymentInstrument::BANK_ACCOUNT,
-                    PaymentInstrument::PAYMENT_CARD
+                    PaymentInstrument::PAYMENT_CARD,
                 ],
                 'allowed_swifts' => [BankSwiftCode::RAIFFEISENBANK, BankSwiftCode::CESKA_SPORITELNA],
                 //'default_swift' => BankSwiftCode::FIO_BANKA,
@@ -52,23 +50,23 @@ class EETTest extends TestCase
             'order_description' => 'EET9876Description',
             'lang' => Language::CZECH,
             'additional_params' => [
-                array('name' => 'invoicenumber', 'value' => '2015001003')
+                ['name' => 'invoicenumber', 'value' => '2015001003'],
             ],
             'items' => [
                 [
                     'name' => 'Pocitac Item1', 'amount' => '119990', 'count' => '1', 'vat_rate' => 21,
                     'type' => PaymentItemType::ITEM, 'ean' => '1234567890123',
-                    'product_url' => 'https://www.eshop123.cz/pocitac'
+                    'product_url' => 'https://www.eshop123.cz/pocitac',
                 ],
                 [
                     'name' => 'Oprava Item2', 'amount' => '19960', 'count' => '1', 'vat_rate' => 15,
                     'type' => PaymentItemType::ITEM, 'ean' => '1234567890189',
-                    'product_url' => 'https://www.eshop123.cz/pocitac/oprava'
+                    'product_url' => 'https://www.eshop123.cz/pocitac/oprava',
                 ],
             ],
             'callback' => [
                 'return_url' => 'https://eshop123.cz/return',
-                'notification_url' => 'https://eshop123.cz/notify'
+                'notification_url' => 'https://eshop123.cz/notify',
             ],
             'eet' => [
                 'celk_trzba' => 139950,
@@ -76,48 +74,30 @@ class EETTest extends TestCase
                 'dan1' => 20825,
                 'zakl_dan2' => 17357,
                 'dan2' => 2603,
-                'mena' => Currency::CZECH_CROWNS
-            ]
+                'mena' => Currency::CZECH_CROWNS,
+            ],
         ];
 
         return $baseEETPayment;
     }
 
-    private function createEETPaymentObject($baseEETPayment)
-    {
-        $payment = $this->gopay->createPayment($baseEETPayment);
-
-        assertNotEmpty($payment->json);
-        assertNotNull($payment->json['id']);
-
-        echo print_r($payment->json, true);
-        $st = json_encode($payment->json);
-
-        if (strpos($st, 'error_code') === false) {
-            print_r("Payment ID: " . $payment->json['id'] . "\n");
-            print_r("Payment gwUrl: " . $payment->json['gw_url'] . "\n");
-            print_r("Payment state: " . $payment->json['state'] . "\n");
-        }
-
-        return $payment;
-    }
-
-    public function testCreateEETPayment()
+    public function testCreateEETPayment(): void
     {
         $baseEETPayment = $this->createBaseEETPayment();
-        $payment = $this->createEETPaymentObject($baseEETPayment);
-        assertNotEmpty($payment->json);
-        assertNotNull($payment->json['id']);
+
+        $response = $this->gopay->createPayment($baseEETPayment);
+
+        $this->assertPaymentCreated($response, $baseEETPayment);
     }
 
-    public function testCreateRecurrentEETPayment()
+    public function testCreateRecurrentEETPayment(): void
     {
         $baseEETPayment = $this->createBaseEETPayment();
 
         $baseEETPayment['recurrence'] = [
             'recurrence_cycle' => Recurrence::WEEKLY,
-            'recurrence_period' => "1",
-            'recurrence_date_to' => '2100-04-01'
+            'recurrence_period' => '1',
+            'recurrence_date_to' => '2100-04-01',
         ];
 
         //        $baseEETPayment['recurrence'] = [
@@ -125,17 +105,22 @@ class EETTest extends TestCase
         //                'recurrence_date_to' => '2018-04-01'
         //        ];
 
-        $payment = $this->createEETPaymentObject($baseEETPayment);
-        assertNotEmpty($payment->json);
-        assertNotNull($payment->json['id']);
-        $st = json_encode($payment->json);
-        if (strpos($st, 'error_code') === false) {
-            print_r("Recurrence: ");
-            echo print_r($payment->json['recurrence'], true);
-        }
+        $response = $this->gopay->createPayment($baseEETPayment);
+
+        $payment = $this->assertPaymentCreated($response, $baseEETPayment);
+        $this->assertSame(
+            [
+                'recurrence_cycle' => Recurrence::WEEKLY,
+                'recurrence_period' => 1,
+                'recurrence_date_to' => '2100-04-01',
+                'recurrence_state' => RecurrenceState::REQUESTED,
+            ],
+            $payment['recurrence'] ?? null
+        );
     }
 
-    public function testNextOnDemandEET()
+    /** Returns an error, as the recurrence for the payment id '3049604610' has been already stopped. */
+    public function testNextOnDemandEET(): void
     {
         $nextEETPayment = [
             'amount' => 2000,
@@ -147,59 +132,58 @@ class EETTest extends TestCase
                     'name' => 'OnDemand Prodlouzena zaruka', 'amount' => '2000', 'count' => '1',
                     'vat_rate' => 21, 'type' => PaymentItemType::ITEM,
                     'ean' => '1234567890123',
-                    'product_url' => 'https://www.eshop123.cz/pocitac/prodlouzena_zaruka'
+                    'product_url' => 'https://www.eshop123.cz/pocitac/prodlouzena_zaruka',
                 ],
             ],
             'eet' => [
                 'celk_trzba' => 2000,
                 'zakl_dan1' => 1580,
                 'dan1' => 420,
-                'mena' => Currency::CZECH_CROWNS
-            ]
+                'mena' => Currency::CZECH_CROWNS,
+            ],
         ];
 
-        $EETOnDemandPayment = $this->gopay->createRecurrence(3049604610, $nextEETPayment);
-        assertNotEmpty($EETOnDemandPayment->json);
-        echo print_r($EETOnDemandPayment->json, true);
-        $st = json_encode($EETOnDemandPayment->json);
+        $response = $this->gopay->createRecurrence(3049604610, $nextEETPayment);
 
-        if (strpos($st, 'error_code') === false) {
-            print_r("Payment ID: " . $EETOnDemandPayment->json['id'] . "\n");
-            print_r("Payment gwUrl: " . $EETOnDemandPayment->json['gw_url'] . "\n");
-            print_r("Payment state: " . $EETOnDemandPayment->json['state'] . "\n");
-        }
+        $this->assertApiError($response, 409, 'PAYMENT_RECURRENCE_STOPPED');
+
+        TestUtils::debug($response->json);
     }
 
-    public function testEETPaymentStatus()
+    public function testEETPaymentStatus(): void
     {
         $EETPaymentId = 3049604714;
-        $response = $this->gopay->getStatus($EETPaymentId);
-        assertNotEmpty($response->json);
-        assertNotNull($response->json['id']);
-        echo print_r($response->json, true);
-        $st = json_encode($response->json);
 
-        if (strpos($st, 'error_code') === false) {
-            print_r("Payment ID: " . $response->json['id'] . "\n");
-            print_r("Payment gwUrl: " . $response->json['gw_url'] . "\n");
-            print_r("Payment state: " . $response->json['state'] . "\n");
-        }
+        $response = $this->gopay->getStatus($EETPaymentId);
+
+        $payment = $this->assertSucceeded($response);
+        $this->assertSame($EETPaymentId, $payment['id'] ?? null);
+        $this->assertContains($payment['state'] ?? null, (new \ReflectionClass(PaymentStatus::class))->getConstants());
+        $this->assertIsArray($payment['target'] ?? null);
+        $this->assertSame(TestUtils::GO_ID_EET, (string) ($payment['target']['goid'] ?? null));
+        $this->assertIsArray($payment['eet_code'] ?? null);
+        $this->assertIsString($payment['eet_code']['fik'] ?? null);
+
+        TestUtils::debug($payment);
     }
 
-    public function tEETPaymentRefund()
+    public function testEETPaymentRefund(): void
     {
+        $this->markTestSkipped('Refunds the fixed sandbox payment 3049604714, the result depends on whether it has been refunded already.');
+
+        // @phpstan-ignore deadCode.unreachable (test is skipped, body kept for re-enabling)
         $refundObject = [
             'amount' => 139950,
             'items' => [
                 [
                     'name' => 'Pocitac Item1', 'amount' => '119990', 'count' => '1', 'vat_rate' => 21,
                     'type' => PaymentItemType::ITEM, 'ean' => '1234567890123',
-                    'product_url' => 'https://www.eshop123.cz/pocitac'
+                    'product_url' => 'https://www.eshop123.cz/pocitac',
                 ],
                 [
                     'name' => 'Oprava Item2', 'amount' => '19960', 'count' => '1', 'vat_rate' => 15,
                     'type' => PaymentItemType::ITEM, 'ean' => '1234567890189',
-                    'product_url' => 'https://www.eshop123.cz/pocitac/oprava'
+                    'product_url' => 'https://www.eshop123.cz/pocitac/oprava',
                 ],
             ],
             'eet' => [
@@ -208,32 +192,58 @@ class EETTest extends TestCase
                 'dan1' => 20825,
                 'zakl_dan2' => 17357,
                 'dan2' => 2603,
-                'mena' => Currency::CZECH_CROWNS
-            ]
+                'mena' => Currency::CZECH_CROWNS,
+            ],
         ];
 
         $response = $this->gopay->refundPayment(3049604714, $refundObject);
 
-        echo print_r($response->json, true);
+        $this->assertSucceeded($response);
+
+        TestUtils::debug($response->json);
     }
 
-    public function testEETReceiptFindByFilter()
+    public function testEETReceiptFindByFilter(): void
     {
         $receiptFilter = [
             'date_from' => '2017-03-02',
             'date_to' => '2017-04-02',
-            'id_provozovny' => 11
+            'id_provozovny' => 11,
         ];
 
-        $receipts = $this->gopay->findEETReceiptsByFilter($receiptFilter);
-        assertNotEmpty($receipts->json);
-        echo print_r($receipts->json, true);
+        $response = $this->gopay->findEETReceiptsByFilter($receiptFilter);
+
+        $receipts = $this->assertSucceeded($response);
+        $this->assertNotEmpty($receipts);
+        $this->assertTrue(array_is_list($receipts), 'Receipts must be a list');
+        foreach ($receipts as $receipt) {
+            $this->assertIsArray($receipt);
+            $this->assertIsInt($receipt['payment_id'] ?? null);
+            $this->assertSame(11, $receipt['id_provoz'] ?? null);
+            $this->assertIsString($receipt['dat_trzby'] ?? null);
+            $date = substr($receipt['dat_trzby'], 0, 10);
+            $this->assertGreaterThanOrEqual('2017-03-02', $date);
+            $this->assertLessThanOrEqual('2017-04-02', $date);
+        }
+
+        TestUtils::debug($receipts);
     }
 
-    public function testEETReceiptFindByPaymentId()
+    public function testEETReceiptFindByPaymentId(): void
     {
-        $receipt = $this->gopay->getEETReceiptByPaymentId(3048429735);
-        assertNotEmpty($receipt->json);
-        echo print_r($receipt->json, true);
+        $paymentId = 3048429735;
+
+        $response = $this->gopay->getEETReceiptByPaymentId($paymentId);
+
+        $receipts = $this->assertSucceeded($response);
+        $this->assertNotEmpty($receipts);
+        $this->assertTrue(array_is_list($receipts), 'Receipts must be a list');
+        foreach ($receipts as $receipt) {
+            $this->assertIsArray($receipt);
+            $this->assertSame($paymentId, $receipt['payment_id'] ?? null);
+            $this->assertIsString($receipt['fik'] ?? null);
+        }
+
+        TestUtils::debug($receipts);
     }
 }
